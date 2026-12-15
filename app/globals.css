@@ -177,53 +177,94 @@
 }
 
 .christmas-lights {
+  position: relative;
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
-  height: 10px;
-  margin-top: 4px;
+  align-items: center;
+  height: 20px;
+  margin-top: 2px;
+  padding: 0 6px;
   pointer-events: none;
 }
 
 .christmas-lights::before {
   content: "";
   position: absolute;
-  left: 4px;
-  right: 4px;
-  top: 2px;
-  height: 1px;
+  left: 8px;
+  right: 8px;
+  top: 3px;
+  height: 2px;
+  border-radius: 9999px;
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(243, 226, 168, 0.55),
+    rgba(212, 175, 55, 0.9),
+    rgba(243, 226, 168, 0.95),
+    rgba(212, 175, 55, 0.9),
     transparent
   );
 }
 
 .christmas-bulb {
-  width: 7px;
-  height: 7px;
+  position: relative;
+  z-index: 1;
+  width: 11px;
+  height: 11px;
   border-radius: 9999px;
-  box-shadow: 0 0 5px currentColor;
-  animation: bulb-twinkle 1.8s ease-in-out infinite;
+  box-shadow: 0 0 8px 2px currentColor;
+  animation: bulb-twinkle 1.6s ease-in-out infinite;
+}
+
+.bauble {
+  transform-origin: top center;
+  animation: bauble-sway 3s ease-in-out infinite;
+}
+
+.festive-star {
+  transform-origin: center;
+  animation: star-twinkle 2.2s ease-in-out infinite;
 }
 
 @keyframes snowfall {
   0% {
-    transform: translate3d(0, -8px, 0);
+    transform: translate3d(0, -10px, 0);
   }
   100% {
-    transform: translate3d(12px, 64px, 0);
+    transform: translate3d(14px, 720px, 0);
   }
 }
 
 @keyframes bulb-twinkle {
   0%,
   100% {
-    opacity: 0.4;
+    opacity: 0.45;
+    filter: brightness(0.85);
   }
   50% {
     opacity: 1;
+    filter: brightness(1.35);
+  }
+}
+
+@keyframes bauble-sway {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
@@ -233,8 +274,19 @@
     display: none;
   }
 
-  .christmas-bulb {
+  .christmas-bulb,
+  .bauble,
+  .festive-star {
     animation: none;
+  }
+
+  .christmas-bulb {
+    opacity: 0.95;
+    filter: none;
+  }
+
+  .festive-star {
     opacity: 0.9;
+    transform: none;
   }
 }

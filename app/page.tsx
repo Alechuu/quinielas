@@ -6,7 +6,7 @@ import { QuinielaTable } from "@/components/quiniela-table";
 import { SidebarPanel } from "@/components/sidebar-panel";
 import { CierresSection } from "@/components/cierres-section";
 import { BrandHeader } from "@/components/brand-header";
-import { ChristmasLights, ChristmasSnow } from "@/components/christmas-decor";
+import { ChristmasSnow } from "@/components/christmas-decor";
 import { isChristmasThemeActive } from "@/lib/christmas";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -177,14 +177,6 @@ function QuinielaContent() {
       }`}
     >
       <div className="flex w-full flex-col px-1.5 pt-1 pb-2 md:px-4 md:pt-2 md:pb-4 lg:h-full">
-        <div className="relative mb-1.5 shrink-0">
-          {festive && <ChristmasSnow />}
-          <div className="relative z-10 pt-1.5">
-            <BrandHeader festive={festive} />
-          </div>
-          {festive && <ChristmasLights />}
-        </div>
-
         {isDebug && (
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-end gap-2 mb-2">
             <div className="flex items-center gap-2">
@@ -245,7 +237,14 @@ function QuinielaContent() {
         )}
 
         {/* Main content */}
-        <div className="flex flex-1 flex-col gap-4 lg:min-h-0 lg:flex-row">
+        <div className="flex flex-1 flex-col gap-3 lg:min-h-0 lg:flex-row">
+          <div className="relative shrink-0 lg:w-[232px]">
+            {festive && <ChristmasSnow />}
+            <div className="relative z-10 pt-1 lg:h-full lg:pt-0">
+              <BrandHeader festive={festive} />
+            </div>
+          </div>
+
           {/* Tabla de quiniela */}
           <div className="flex min-h-[520px] flex-1 flex-col overflow-hidden rounded-2xl border border-emerald-500/30 bg-slate-800/80 shadow-2xl backdrop-blur-sm lg:min-h-0">
             <QuinielaTable

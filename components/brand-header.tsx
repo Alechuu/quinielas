@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ChristmasTrim, FestiveCluster } from "@/components/christmas-decor";
 
 function SantaHat() {
   return (
@@ -20,37 +21,26 @@ function SantaHat() {
 
 export function BrandHeader({ festive }: { festive: boolean }) {
   return (
-    <header className="relative z-10 flex items-center gap-2.5 sm:gap-3">
-      <div className="relative h-10 w-10 shrink-0 sm:h-12 sm:w-12">
-        <Image
-          src="/agencia-cuca.png"
-          alt="Agencia Cuca"
-          width={128}
-          height={128}
-          priority
-          className="h-full w-full"
-        />
-        {festive && (
-          <span className="pointer-events-none absolute -top-[34%] -right-[18%] w-[72%] drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)]">
-            <SantaHat />
-          </span>
-        )}
+    <header className="relative z-10 flex flex-col lg:h-full">
+      <div className="flex flex-1 items-stretch gap-2 sm:gap-3 lg:flex-col lg:items-center lg:gap-3">
+        <div className="relative h-[188px] w-[188px] shrink-0 sm:h-[208px] sm:w-[208px] lg:h-[216px] lg:w-[216px]">
+          <Image
+            src="/agencia-cuca.png"
+            alt="Agencia Cuca"
+            width={576}
+            height={576}
+            priority
+            className="h-full w-full"
+          />
+          {festive && (
+            <span className="pointer-events-none absolute top-[2%] right-[1%] w-[30%] translate-x-[18%] -translate-y-[36%] drop-shadow-[0_2px_2px_rgba(0,0,0,0.4)]">
+              <SantaHat />
+            </span>
+          )}
+        </div>
+        {festive && <FestiveCluster />}
       </div>
-
-      <div className="min-w-0 leading-tight">
-        <p className="truncate text-sm font-black tracking-wide text-[#f3e2a8] sm:text-base md:text-lg">
-          Agencia Cuca
-        </p>
-        <p className="truncate text-[11px] font-semibold text-emerald-100/80 sm:text-xs">
-          Quiniela del día · Desde 2004
-        </p>
-      </div>
-
-      {festive && (
-        <p className="ml-auto shrink-0 rounded-full border border-[#f3e2a8]/35 bg-[#f3e2a8]/10 px-2.5 py-1 text-[11px] font-bold tracking-wide text-[#f3e2a8] sm:px-3 sm:text-sm">
-          Felices Fiestas
-        </p>
-      )}
+      {festive && <ChristmasTrim />}
     </header>
   );
 }
