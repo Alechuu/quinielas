@@ -5,6 +5,9 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { QuinielaTable } from "@/components/quiniela-table";
 import { SidebarPanel } from "@/components/sidebar-panel";
 import { CierresSection } from "@/components/cierres-section";
+import { BrandHeader } from "@/components/brand-header";
+import { ChristmasLights, ChristmasSnow } from "@/components/christmas-decor";
+import { isChristmasThemeActive } from "@/lib/christmas";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -163,10 +166,25 @@ function QuinielaContent() {
   // Obtener nocturnas de ayer desde la API
   const nocturnasAyer = data?.nocturnasAyer || {};
 
+  const festive = isChristmasThemeActive();
+
   return (
-    <main className="h-screen bg-linear-to-br from-slate-900 via-slate-800 to-slate-900 p-2 overflow-hidden">
-      <div className="w-full p-4 h-full flex flex-col">
-        {/* Header */}
+    <main
+      className={`min-h-screen overflow-x-hidden p-2 lg:h-screen lg:overflow-hidden ${
+        festive
+          ? "bg-linear-to-br from-[#07152f] via-[#0c2346] to-[#0d2b24]"
+          : "bg-linear-to-br from-slate-900 via-slate-800 to-slate-900"
+      }`}
+    >
+      <div className="flex w-full flex-col px-1.5 pt-1 pb-2 md:px-4 md:pt-2 md:pb-4 lg:h-full">
+        <div className="relative mb-1.5 shrink-0">
+          {festive && <ChristmasSnow />}
+          <div className="relative z-10 pt-1.5">
+            <BrandHeader festive={festive} />
+          </div>
+          {festive && <ChristmasLights />}
+        </div>
+
         {isDebug && (
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-end gap-2 mb-2">
             <div className="flex items-center gap-2">
@@ -227,9 +245,9 @@ function QuinielaContent() {
         )}
 
         {/* Main content */}
-        <div className="flex flex-col lg:flex-row gap-4 flex-1 min-h-0">
+        <div className="flex flex-1 flex-col gap-4 lg:min-h-0 lg:flex-row">
           {/* Tabla de quiniela */}
-          <div className="flex-1 bg-slate-800/80 backdrop-blur-sm rounded-2xl shadow-2xl overflow-hidden border border-emerald-500/30 flex flex-col">
+          <div className="flex min-h-[520px] flex-1 flex-col overflow-hidden rounded-2xl border border-emerald-500/30 bg-slate-800/80 shadow-2xl backdrop-blur-sm lg:min-h-0">
             <QuinielaTable
               data={data}
               initialLoading={initialLoading}

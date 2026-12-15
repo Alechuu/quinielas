@@ -71,7 +71,9 @@ function QuinielaNumero({
   return (
     <div
       className={`whitespace-nowrap font-black tabular-nums leading-none drop-shadow-lg ${
-        wide ? "text-4xl" : "text-5xl"
+        wide
+          ? "text-lg sm:text-3xl lg:text-4xl"
+          : "text-xl sm:text-4xl lg:text-5xl"
       } ${
         showPlaceholder ? "animate-pulse text-slate-400" : "text-white"
       } ${animate ? "animate-numero-change" : ""}`}
@@ -139,16 +141,16 @@ export function QuinielaTable({
         {horarios.map((horario, index) => (
           <div
             key={horario.key}
-            className={`px-2 py-2 text-white font-black text-xs md:text-sm border-2 border-slate-600 text-center ${
+            className={`px-0.5 py-1 sm:px-2 sm:py-2 text-white font-black text-[10px] sm:text-xs md:text-sm border-2 border-slate-600 text-center leading-tight ${
               index === 4 ? "bg-blue-700" : "bg-emerald-600"
             } ${index === 0 ? "rounded-tl-2xl" : ""} ${
               index === 4 ? "rounded-tr-2xl" : ""
             }`}
           >
-            <div className="font-black text-base md:text-2xl">
+            <div className="font-black text-[10px] leading-tight sm:text-base md:text-2xl">
               {horario.label}
             </div>
-            <div className="text-lg font-bold text-blue-100">
+            <div className="text-[10px] font-bold leading-tight text-blue-100 sm:text-sm md:text-lg">
               {horario.time}
             </div>
           </div>
@@ -227,11 +229,11 @@ function QuinielaCell({
 
   return (
     <div
-      className={`border-2 border-slate-600 px-2 py-2 ${cellColor} hover:opacity-90 transition-opacity flex flex-col items-center justify-center text-center ${
+      className={`border-2 border-slate-600 px-0.5 py-1 sm:px-2 sm:py-2 ${cellColor} hover:opacity-90 transition-opacity flex flex-col items-center justify-center text-center ${
         cellAnimate ? "animate-cell-change" : ""
       } ${refreshing ? "opacity-95" : ""}`}
     >
-      <div className="text-base md:text-2xl font-bold text-white mb-1 drop-shadow">
+      <div className="mb-0.5 text-[10px] font-bold leading-tight text-white drop-shadow sm:mb-1 sm:text-base md:text-2xl">
         {provinciaLabel}
       </div>
       <QuinielaNumero value={numero} showPlaceholder={showPlaceholder} />

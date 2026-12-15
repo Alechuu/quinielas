@@ -1,7 +1,7 @@
 export function CierresSection() {
   return (
-    <div className="bg-linear-to-r from-slate-700 to-slate-800 p-4 border-t-2 border-emerald-500/30">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+    <div className="border-t-2 border-emerald-500/30 bg-linear-to-r from-slate-700 to-slate-800 p-2 sm:p-4">
+      <div className="grid grid-cols-1 gap-2 sm:gap-3 md:grid-cols-3">
         <div className="bg-slate-600/50 backdrop-blur p-3 rounded-lg border-l-4 border-red-500">
           <p className="text-red-400 font-black text-lg mb-1">
             CIERRE - QUINI 6

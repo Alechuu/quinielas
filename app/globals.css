@@ -158,3 +158,83 @@
 .animate-cell-change {
   animation: cell-flash 0.7s ease-out;
 }
+
+.christmas-snow {
+  pointer-events: none;
+  position: absolute;
+  inset: 0 0 0 0;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.snowflake {
+  position: absolute;
+  top: 0;
+  border-radius: 9999px;
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.christmas-lights {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  height: 10px;
+  margin-top: 4px;
+  pointer-events: none;
+}
+
+.christmas-lights::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 2px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(243, 226, 168, 0.55),
+    transparent
+  );
+}
+
+.christmas-bulb {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  box-shadow: 0 0 5px currentColor;
+  animation: bulb-twinkle 1.8s ease-in-out infinite;
+}
+
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -8px, 0);
+  }
+  100% {
+    transform: translate3d(12px, 64px, 0);
+  }
+}
+
+@keyframes bulb-twinkle {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake {
+    animation: none;
+    display: none;
+  }
+
+  .christmas-bulb {
+    animation: none;
+    opacity: 0.9;
+  }
+}
