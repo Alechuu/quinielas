@@ -1,12 +1,17 @@
 import { NextResponse } from "next/server";
-import * as cheerio from "cheerio";
 import { notifyApiFailure } from "@/lib/alerts/notify-api-failure";
 import { fetchDejugadasCabezas } from "@/lib/quiniela/dejugadas";
 import { mergeParsedDataFromFallback } from "@/lib/quiniela/merge";
 import { notitimbaFetch } from "@/lib/quiniela/notitimba-fetch";
 import {
+  getDateString,
+  getPreviousNocturnaDate,
+  nocturnaRecordHasValues,
+  parseNotitimbaNocturnaAyer,
+  parseNotitimbaResponse,
+} from "@/lib/quiniela/notitimba";
+import {
   emptyParsedData,
-  isQuinielaNumber,
   parsedDataHasValues,
   SORTEO_ORDER,
   type ParsedData,
@@ -218,29 +223,6 @@ async function fetchNotitimbaData(): Promise<NotitimbaFetchResult> {
   }
 }
 
-/* =========================
-   NOTITIMBA PARSER
-========================= */
-
-function getDateString(date: Date): string {
-  const year = date.getFullYear();
-  const month = (date.getMonth() + 1).toString().padStart(2, "0");
-  const day = date.getDate().toString().padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
-// Match province name from notitimba HTML to internal key (handles encoding edge cases)
-function matchNotitimbaProvince(text: string): ProvinciaKeyInternal | null {
-  const t = text.trim().toLowerCase();
-  if (t.includes("ciudad")) return "ciudad";
-  if (t.includes("provincia")) return "provincia";
-  if (t.includes("santa fe")) return "santa_fe";
-  if (t.includes("rdoba")) return "cordoba";
-  if (t.includes("entre r")) return "entre_rios";
-  if (t.includes("montevideo")) return "montevideo";
-  return null;
-}
-
 // Check if a sorteo should have completed by now (past its time + 15-min grace)
 function isSorteoPastDeadline(sorteo: SorteoKeyInternal, now: Date): boolean {
   const deadline = SORTEO_DEADLINE[sorteo];
@@ -252,95 +234,15 @@ function isSorteoPastDeadline(sorteo: SorteoKeyInternal, now: Date): boolean {
   return currentMinutes >= deadlineMinutes;
 }
 
-// Parse the notitimba AJAX response — it returns today's results inside
-// <table class="qTbl"> elements. Columns match SORTEO_ORDER:
-// PREVIA, PRIMERO, MATUTINA, VESPERTINA, NOCTURNA.
-// Numbers live in <div class="qTDc">NUMBER</div>; empty cells use class "qTD".
-function parseNotitimbaResponse(html: string | null): ParsedData {
-  const data = emptyParsedData();
-  if (!html) return data;
-
-  const $ = cheerio.load(html);
-
-  $("table.qTbl").each((_, table) => {
-    $(table)
-      .find("tr")
-      .each((_, row) => {
-        const th = $(row).find("th").first();
-        if (th.length === 0) return;
-
-        const provinciaKey = matchNotitimbaProvince(th.text());
-        if (!provinciaKey) return;
-
-        // Each <td> corresponds to a sorteo column in order
-        $(row)
-          .find("td")
-          .each((colIndex, cell) => {
-            if (colIndex >= SORTEO_ORDER.length) return;
-            const sorteo = SORTEO_ORDER[colIndex];
-
-            const numDiv = $(cell).find(".qTDc");
-            if (numDiv.length > 0) {
-              const text = numDiv.text().trim();
-              if (isQuinielaNumber(text)) {
-                data[sorteo][provinciaKey] = text;
-              }
-            }
-          });
-      });
-  });
-
-  return data;
-}
-
-// Sunday has no draw, so on Monday the previous nocturna is Saturday's.
-function getPreviousNocturnaDate(now: Date): Date {
-  const previous = new Date(now);
-  previous.setDate(previous.getDate() - 1);
-  if (previous.getDay() === 0) {
-    previous.setDate(previous.getDate() - 1);
+function fillNocturnaAyerFromParsed(
+  dataAyer: ParsedData,
+  nocturnaAyer: Record<string, string | undefined>
+) {
+  for (const [provincia, value] of Object.entries(nocturnaAyer)) {
+    if (value && !dataAyer.nocturna[provincia as ProvinciaKeyInternal]) {
+      dataAyer.nocturna[provincia as ProvinciaKeyInternal] = value;
+    }
   }
-  return previous;
-}
-
-// Parse yesterday's nocturna from the static notitimba page.
-// The #Unoct table has historical nocturna draws with dates in onclick attrs:
-// <td onclick="prm('YYYY-MM-DD',idx,4)">NUMBER</td>
-function parseNotitimbaNocturnaAyer(
-  staticHtml: string | null,
-  now: Date
-): Record<ProvinciaKeyInternal, string | undefined> {
-  const result: Record<string, string | undefined> = {};
-  if (!staticHtml) return result as Record<ProvinciaKeyInternal, string | undefined>;
-
-  const $ = cheerio.load(staticHtml);
-  const ayerDate = getDateString(getPreviousNocturnaDate(now));
-
-  const table = $("#Unoct");
-  if (table.length === 0) return result as Record<ProvinciaKeyInternal, string | undefined>;
-
-  table.find("tr").each((_, row) => {
-    const th = $(row).find("th").first();
-    if (th.length === 0) return;
-
-    const provinciaKey = matchNotitimbaProvince(th.text());
-    if (!provinciaKey) return;
-
-    $(row)
-      .find("td")
-      .each((_, cell) => {
-        const onclick = $(cell).attr("onclick") || "";
-        if (onclick.includes(ayerDate)) {
-          const text = $(cell).text().trim();
-          if (isQuinielaNumber(text)) {
-            result[provinciaKey] = text;
-          }
-          return false;
-        }
-      });
-  });
-
-  return result as Record<ProvinciaKeyInternal, string | undefined>;
 }
 
 /* =========================
@@ -436,25 +338,9 @@ export async function GET(request: Request) {
           ? `Notitimba: sin respuesta AJAX (${error})`
           : "Notitimba: sin respuesta AJAX (sitio caído o bloqueo)"
       );
-      return NextResponse.json(
-        { error: "No se pudo obtener la quiniela" },
-        { status: 502 }
-      );
     }
 
     const dataHoyNotitimba = parseNotitimbaResponse(ajaxHtml);
-
-    if (!parsedDataHasValues(dataHoyNotitimba)) {
-      notifyApiFailure(
-        "quiniela",
-        "Notitimba: respuesta sin tablas qTbl (¿cambió el HTML/API?)"
-      );
-      return NextResponse.json(
-        { error: "Datos de quiniela incompletos" },
-        { status: 502 }
-      );
-    }
-
     const dejugadasHoy = await fetchDejugadasCabezas(getDateString(now));
     const dataHoy =
       dejugadasHoy != null
@@ -462,11 +348,34 @@ export async function GET(request: Request) {
         : dataHoyNotitimba;
 
     const dataAyer = emptyParsedData();
-    const nocturnaAyer = parseNotitimbaNocturnaAyer(staticHtml, now);
-    for (const [provincia, value] of Object.entries(nocturnaAyer)) {
-      if (value) {
-        dataAyer.nocturna[provincia as ProvinciaKeyInternal] = value;
+    fillNocturnaAyerFromParsed(
+      dataAyer,
+      parseNotitimbaNocturnaAyer(staticHtml, now)
+    );
+
+    if (!nocturnaRecordHasValues(dataAyer.nocturna)) {
+      const dejugadasAyer = await fetchDejugadasCabezas(
+        getDateString(getPreviousNocturnaDate(now))
+      );
+      if (dejugadasAyer) {
+        fillNocturnaAyerFromParsed(dataAyer, dejugadasAyer.nocturna);
       }
+    }
+
+    const hasToday = parsedDataHasValues(dataHoy);
+    const hasAyer = nocturnaRecordHasValues(dataAyer.nocturna);
+
+    if (!hasToday && !hasAyer) {
+      if (ajaxHtml && !ajaxHtml.includes("qTbl")) {
+        notifyApiFailure(
+          "quiniela",
+          "Notitimba: respuesta sin tablas qTbl (¿cambió el HTML/API?)"
+        );
+      }
+      return NextResponse.json(
+        { error: "Datos de quiniela incompletos" },
+        { status: 502 }
+      );
     }
 
     const response = transformToTableFormat(dataHoy, dataAyer, now);
